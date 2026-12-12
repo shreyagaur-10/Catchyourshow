@@ -187,5 +187,5 @@ The application will be available at:
 
 ---
 <div align="center">
-  <i>Developed by Dhruv Tuli</i>
+  <i>Developed by Shreya Gaur</i>
 </div>
