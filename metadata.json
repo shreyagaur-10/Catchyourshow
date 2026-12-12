@@ -1,0 +1,6 @@
+{
+  "name": "CINESTATE",
+  "description": "Cinematic Editorial Entertainment Discovery, Showtime Booking, Visual Seat Selection, and Digital Ticketing Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

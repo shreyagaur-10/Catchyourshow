@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String?
+  role      String   @default("CUSTOMER") // CUSTOMER, ORGANISER, ADMIN
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings  Booking[]
+  events    Event[]   @relation("OrganiserEvents")
+  waitlists Waitlist[]
+}
+
+model Venue {
+  id       String @id @default(uuid())
+  name     String
+  location String
+  distance String?
+  shows    Show[]
+}
+
+model Event {
+  id            String   @id @default(uuid())
+  title         String
+  subtitle      String?
+  synopsis      String?
+  duration      String?
+  type          String   @default("MOVIE") // MOVIE, CONCERT
+  posterUrl     String?
+  backdropUrl   String?
+  trailerUrl    String?
+  organiserId   String?
+  organiser     User?    @relation("OrganiserEvents", fields: [organiserId], references: [id])
+  createdAt     DateTime @default(now())
+  shows         Show[]
+  waitlists     Waitlist[]
+}
+
+model Show {
+  id         String   @id @default(uuid())
+  eventId    String
+  venueId    String
+  startTime  DateTime
+  screenName String?
+  format     String?  // IMAX 2D, 4DX, etc.
+  
+  event      Event    @relation(fields: [eventId], references: [id])
+  venue      Venue    @relation(fields: [venueId], references: [id])
+  seats      ShowSeat[]
+  bookings   Booking[]
+  waitlists  Waitlist[]
+}
+
+model ShowSeat {
+  id            String    @id @default(uuid())
+  showId        String
+  row           String
+  col           Int
+  label         String
+  category      String    @default("standard") // premium, standard, etc.
+  price         Float
+  status        String    @default("AVAILABLE") // AVAILABLE, HELD, BOOKED
+  heldById      String?
+  holdExpiresAt DateTime?
+
+  show          Show      @relation(fields: [showId], references: [id])
+  bookingSeats  BookingSeat[]
+}
+
+model Booking {
+  id            String   @id @default(uuid())
+  bookingCode   String   @unique
+  userId        String
+  showId        String
+  subtotal      Float
+  platformFee   Float
+  taxAmount     Float
+  totalAmount   Float
+  status        String   @default("CONFIRMED") // CONFIRMED, CANCELLED
+  qrCodeUrl     String?
+  createdAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id])
+  show          Show     @relation(fields: [showId], references: [id])
+  seats         BookingSeat[]
+}
+
+model BookingSeat {
+  id         String   @id @default(uuid())
+  bookingId  String
+  showSeatId String
+
+  booking    Booking  @relation(fields: [bookingId], references: [id])
+  showSeat   ShowSeat @relation(fields: [showSeatId], references: [id])
+}
+
+model Waitlist {
+  id              String    @id @default(uuid())
+  userId          String
+  eventId         String
+  showId          String?
+  category        String
+  status          String    @default("WAITING") // WAITING, OFFERED, EXPIRED, FULFILLED
+  position        Int       @default(0)
+  offerExpiresAt  DateTime?
+  createdAt       DateTime  @default(now())
+
+  user            User      @relation(fields: [userId], references: [id])
+  event           Event     @relation(fields: [eventId], references: [id])
+  show            Show?     @relation(fields: [showId], references: [id])
+}
